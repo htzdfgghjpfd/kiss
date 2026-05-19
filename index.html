@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для моей кисы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #ffd1dc, #ffe0f0, #ffc8dd, #ffb3c6);
+            background-size: 400% 400%;
+            animation: bgFloat 12s ease infinite;
+            color: #4a2040;
+            font-family: 'Segoe UI', 'Comic Sans MS', cursive, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        @keyframes bgFloat {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+        .hearts-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .heart-particle {
+            position: absolute;
+            animation: floatUp linear infinite;
+            opacity: 0.5;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) scale(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+        .screen {
+            display: none;
+            animation: fadeSlide 0.5s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 25px 18px;
+            box-shadow: 0 15px 40px rgba(233,30,99,0.25);
+            border: 2px solid rgba(233,30,99,0.2);
+            text-align: center;
+        }
+        .welcome-emoji {
+            font-size: 5em;
+            animation: heartPump 1s ease-in-out infinite;
+        }
+        @keyframes heartPump {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .welcome-title {
+            font-size: 2em;
+            font-weight: 900;
+            color: #e91e63;
+            margin: 10px 0;
+            text-shadow: 2px 2px 15px rgba(233,30,99,0.3);
+        }
+        .welcome-text {
+            color: #c2185b;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #e91e63, #ff4081);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(233,30,99,0.4);
+            letter-spacing: 0.5px;
+        }
+        .btn:active {
+            transform: scale(0.9);
+        }
+        .btn-small {
+            padding: 10px 22px;
+            font-size: 0.9em;
+        }
+        .quest-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #e91e63, #ff4081);
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            line-height: 40px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 8px;
+            box-shadow: 0 5px 20px rgba(233,30,99,0.5);
+        }
+        .quest-title {
+            font-size: 1.2em;
+            color: #880e4f;
+            font-weight: 700;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            padding: 14px 20px;
+            border: 2px solid #e91e63;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.6);
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            color: #4a2040;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+        }
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+        .option-btn.correct-flash {
+            background: #4caf50 !important;
+            border-color: #4caf50 !important;
+            color: #fff !important;
+            animation: popFlash 0.5s ease;
+        }
+        .option-btn.wrong-flash {
+            background: #f44336 !important;
+            border-color: #f44336 !important;
+            color: #fff !important;
+            animation: shakeFlash 0.5s ease;
+        }
+        @keyframes popFlash {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        @keyframes shakeFlash {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .feedback {
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 1.05em;
+            min-height: 28px;
+            line-height: 1.4;
+        }
+        .feedback.good {
+            color: #2e7d32;
+        }
+        .feedback.bad {
+            color: #c62828;
+        }
+        .puzzle-wrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 0 auto 10px;
+            background: rgba(255,200,210,0.3);
+            border-radius: 20px;
+            border: 2px dashed #e91e63;
+            overflow: hidden;
+        }
+        .puzzle-piece {
+            position: absolute;
+            cursor: grab;
+            transition: transform 0.2s;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            z-index: 2;
+            background-size: 260px 260px;
+            background-repeat: no-repeat;
+            border: 2px solid rgba(255,255,255,0.8);
+        }
+        .puzzle-piece:active {
+            cursor: grabbing;
+            z-index: 10;
+            box-shadow: 0 8px 25px rgba(233,30,99,0.6);
+        }
+        .puzzle-piece.snapped {
+            transition: left 0.3s ease, top 0.3s ease, box-shadow 0.3s;
+            box-shadow: 0 0 0 transparent !important;
+            cursor: default;
+            z-index: 1;
+            border: 2px solid transparent;
+        }
+        .bubble-area {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: rgba(255,220,230,0.4);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            border: 2px solid rgba(233,30,99,0.2);
+            touch-action: manipulation;
+        }
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: bubbleFloat linear forwards;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes bubbleFloat {
+            0% { transform: translateY(0) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-320px) scale(1); opacity: 0; }
+        }
+        .bubble.popped {
+            animation: popBubble 0.3s ease forwards !important;
+        }
+        @keyframes popBubble {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+        .tap-target {
+            position: absolute;
+            font-size: 3em;
+            cursor: pointer;
+            animation: targetWiggle 1.5s ease-in-out infinite;
+            transition: transform 0.1s;
+        }
+        @keyframes targetWiggle {
+            0%,100% { transform: translate(0,0) scale(1); }
+            25% { transform: translate(10px,-5px) scale(1.1); }
+            50% { transform: translate(-5px,10px) scale(0.95); }
+            75% { transform: translate(-10px,-8px) scale(1.05); }
+        }
+        .tap-target:active {
+            transform: scale(1.4) !important;
+        }
+        .final-emoji {
+            font-size: 4em;
+            animation: heartPump 0.8s ease-in-out infinite;
+        }
+        .final-text {
+            font-size: 1.2em;
+            color: #c2185b;
+            line-height: 1.7;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+        .final-hearts {
+            font-size: 2em;
+            margin-top: 10px;
+            animation: gentleFloat 2s ease-in-out infinite;
+        }
+        @keyframes gentleFloat {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @media (max-width: 400px) {
+            .welcome-title { font-size: 1.5em; }
+            .welcome-emoji { font-size: 3.5em; }
+            .quest-title { font-size: 1em; }
+            .option-btn { font-size: 0.9em; padding: 12px 15px; }
+            .puzzle-wrapper { width: 220px; height: 220px; }
+            .puzzle-piece { background-size: 220px 220px; }
+            .bubble-area { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-bg" id="heartsBg"></div>
+    <div class="container">
+
+        <!-- ЭКРАН 0: ПРИВЕТСТВИЕ -->
+        <div class="screen active" id="screen0">
+            <div class="card">
+                <div class="welcome-emoji">💕</div>
+                <h1 class="welcome-title">Привет, моя киса!</h1>
+                <p class="welcome-text">Я подготовил для тебя 5 заданий. Справишься?</p>
+                <button class="btn" onclick="goToScreen('screen1')">Начать</button>
+            </div>
+        </div>
+
+        <!-- ЗАДАНИЕ 1: МИНИ-ИГРА "ПОЙМАЙ СЕРДЕЧКО" -->
+        <div class="screen" id="screen1">
+            <div class="card">
+                <div class="quest-number">1</div>
+                <p class="quest-title">Поймай убегающий эмодзи!<br><small>Нажми на него 3 раза</small></p>
+                <div style="position:relative;height:200px;background:rgba(255,220,230,0.4);border-radius:20px;overflow:hidden;margin-bottom:8px;" id="catchArea1">
+                    <span class="tap-target" id="catchHeart1">💞</span>
+                </div>
+                <p style="color:#c2185b;font-weight:bold;">Поймано: <span id="catchCount1">0</span>/3</p>
+                <p class="feedback" id="feedback1"></p>
+            </div>
+        </div>
+
+        <!-- ЗАДАНИЕ 2: ВОПРОС ПРО ЕДУ -->
+        <div class="screen" id="screen2">
+            <div class="card">
+                <div class="quest-number">2</div>
+                <p class="quest-title">Что я выберу?</p>
+                <div class="options" id="options2">
+                    <button class="option-btn" onclick="checkQuest2(0, this)">BabyFox</button>
+                    <button class="option-btn" onclick="checkQuest2(1, this)">Чипсы с лососем</button>
+                    <button class="option-btn" onclick="checkQuest2(2, this)">Пельмени</button>
+                </div>
+                <p class="feedback" id="feedback2"></p>
+            </div>
+        </div>
+
+        <!-- ЗАДАНИЕ 3: МИНИ-ИГРА "СОБЕРИ ПАЗЛ" -->
+        <div class="screen" id="screen3">
+            <div class="card">
+                <div class="quest-number">3</div>
+                <p class="quest-title">Собери картинку из кусочков</p>
+                <div class="puzzle-wrapper" id="puzzleWrapper3"></div>
+                <p class="feedback" id="feedback3"></p>
+                <button class="btn btn-small" style="margin-top:8px;" onclick="resetPuzzle3()">Перемешать</button>
+            </div>
+        </div>
+
+        <!-- ЗАДАНИЕ 4: ВОПРОС ПРО ПОЦЕЛУЙ -->
+        <div class="screen" id="screen4">
+            <div class="card">
+                <div class="quest-number">4</div>
+                <p class="quest-title">Где ты впервые поцеловала меня?</p>
+                <div class="options" id="options4">
+                    <button class="option-btn" onclick="checkQuest4(0, this)">У тебя на падике</button>
+                    <button class="option-btn" onclick="checkQuest4(1, this)">У меня дома</button>
+                    <button class="option-btn" onclick="checkQuest4(2, this)">В школе</button>
+                </div>
+                <p class="feedback" id="feedback4"></p>
+            </div>
+        </div>
+
+        <!-- ЗАДАНИЕ 5: МИНИ-ИГРА "ЛОПНИ ПУЗЫРЬКИ" -->
+        <div class="screen" id="screen5">
+            <div class="card">
+                <div class="quest-number">5</div>
+                <p class="quest-title">Лопни 10 пузырьков!</p>
+                <div class="bubble-area" id="bubbleArea5"></div>
+                <p style="color:#c2185b;font-weight:bold;">Лопнуто: <span id="bubbleCount5">0</span>/10</p>
+                <p class="feedback" id="feedback5"></p>
+            </div>
+        </div>
+
+        <!-- ФИНАЛ -->
+        <div class="screen" id="screenFinal">
+            <div class="card">
+                <div class="final-emoji">🐱</div>
+                <h2 style="color:#e91e63;margin-bottom:10px;">Ты прошла все задания!</h2>
+                <p class="final-text">Умничка моя, люблю тебя очень сильно, ты лучшее что было со мной в этом гнилом мире)</p>
+                <div class="final-hearts">🐱✨🌸</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Фон: летающие элементы
+        const heartsBg = document.getElementById('heartsBg');
+        const bgEmojis = ['🌸','✨','🩷','🐱','💕','💗','💝','💞','💘'];
+        function createBgParticle() {
+            const h = document.createElement('span');
+            h.classList.add('heart-particle');
+            h.textContent = bgEmojis[Math.floor(Math.random()*bgEmojis.length)];
+            h.style.left = Math.random()*100+'%';
+            h.style.fontSize = (Math.random()*2+1)+'em';
+            h.style.animationDuration = (Math.random()*8+6)+'s';
+            h.style.animationDelay = Math.random()*2+'s';
+            heartsBg.appendChild(h);
+            setTimeout(()=>h.remove(), (parseFloat(h.style.animationDuration)+parseFloat(h.style.animationDelay))*1000);
+        }
+        setInterval(createBgParticle, 700);
+        for(let i=0;i<12;i++) setTimeout(createBgParticle, i*300);
+
+        // Навигация
+        function hideAll() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        }
+        function goToScreen(id) {
+            hideAll();
+            document.getElementById(id).classList.add('active');
+            if(id === 'screen3') resetPuzzle3();
+            if(id === 'screen5') startBubbleGame5();
+            if(id === 'screen1') resetCatchGame1();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ===== ЗАДАНИЕ 1: ПОЙМАЙ ЭМОДЗИ =====
+        let catchCount1 = 0;
+        function resetCatchGame1() {
+            catchCount1 = 0;
+            document.getElementById('catchCount1').textContent = '0';
+            document.getElementById('feedback1').textContent = '';
+            document.getElementById('feedback1').className = 'feedback';
+            moveTarget1();
+        }
+        function moveTarget1() {
+            const area = document.getElementById('catchArea1');
+            const target = document.getElementById('catchHeart1');
+            const maxX = area.clientWidth - 55;
+            const maxY = area.clientHeight - 55;
+            target.style.left = Math.random() * maxX + 'px';
+            target.style.top = Math.random() * maxY + 'px';
+        }
+        document.getElementById('catchHeart1').addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            if(document.getElementById('feedback1').textContent) return;
+            catchCount1++;
+            document.getElementById('catchCount1').textContent = catchCount1;
+            if(catchCount1 >= 3) {
+                document.getElementById('feedback1').textContent = 'Поймала! Умничка!';
+                document.getElementById('feedback1').className = 'feedback good';
+                setTimeout(() => goToScreen('screen2'), 1200);
+            } else {
+                moveTarget1();
+            }
+        });
+
+        // ===== ЗАДАНИЕ 2: ВОПРОС ПРО ЕДУ =====
+        function checkQuest2(idx, btn) {
+            const allBtns = document.querySelectorAll('#options2 .option-btn');
+            if(allBtns[0].classList.contains('correct-flash') || allBtns[0].classList.contains('wrong-flash')) return;
+            const fb = document.getElementById('feedback2');
+            if(idx === 2) {
+                btn.classList.add('correct-flash');
+                fb.textContent = 'Оу да, я никогда не изменяю своим пельменям';
+                fb.className = 'feedback good';
+                allBtns.forEach(b => b.style.pointerEvents = 'none');
+                setTimeout(() => goToScreen('screen3'), 1500);
+            } else {
+                btn.classList.add('wrong-flash');
+                fb.textContent = 'Неа, попробуй ещё раз!';
+                fb.className = 'feedback bad';
+                setTimeout(() => {
+                    btn.classList.remove('wrong-flash');
+                    fb.textContent = '';
+                    fb.className = 'feedback';
+                }, 800);
+            }
+        }
+
+        // ===== ЗАДАНИЕ 3: ПАЗЛ С ВИДИМОЙ КАРТИНКОЙ =====
+        let puzzlePieces3 = [];
+        const pieceSize3 = 130;
+        // Создаём canvas с сердечком для фона кусочков
+        function createPuzzleImage() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 260;
+            canvas.height = 260;
+            const ctx = canvas.getContext('2d');
+            // Розовый фон
+            ctx.fillStyle = '#ffb3c6';
+            ctx.fillRect(0, 0, 260, 260);
+            // Рисуем сердце
+            ctx.fillStyle = '#e91e63';
+            ctx.beginPath();
+            ctx.moveTo(130, 210);
+            ctx.bezierCurveTo(50, 145, 15, 90, 55, 42);
+            ctx.bezierCurveTo(85, 10, 130, 35, 130, 70);
+            ctx.bezierCurveTo(130, 35, 175, 10, 205, 42);
+            ctx.bezierCurveTo(245, 90, 210, 145, 130, 210);
+            ctx.fill();
+            // Белая кайма
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            // Текст в центре
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 50px Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Киса', 130, 130);
+            return canvas.toDataURL();
+        }
+        const puzzleImageSrc = createPuzzleImage();
+
+        function resetPuzzle3() {
+            const wrap = document.getElementById('puzzleWrapper3');
+            wrap.innerHTML = '';
+            document.getElementById('feedback3').textContent = '';
+            document.getElementById('feedback3').className = 'feedback';
+            puzzlePieces3 = [];
+            const positions = [{col:0,row:0},{col:1,row:0},{col:0,row:1},{col:1,row:1}];
+            const shuffled = [
+                {left:15,top:15},{left:125,top:15},{left:15,top:125},{left:125,top:125}
+            ];
+            for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+            positions.forEach((pos,i)=>{
+                const piece = document.createElement('div');
+                piece.classList.add('puzzle-piece');
+                piece.style.width = pieceSize3+'px';
+                piece.style.height = pieceSize3+'px';
+                piece.style.backgroundImage = 'url('+puzzleImageSrc+')';
+                piece.style.backgroundSize = '260px 260px';
+                piece.style.backgroundPosition = `-${pos.col*pieceSize3}px -${pos.row*pieceSize3}px`;
+                piece.style.left = shuffled[i].left+'px';
+                piece.style.top = shuffled[i].top+'px';
+                piece.dataset.targetLeft = (pos.col*pieceSize3)+'px';
+                piece.dataset.targetTop = (pos.row*pieceSize3)+'px';
+                piece.addEventListener('pointerdown', onDragStart3);
+                wrap.appendChild(piece);
+                puzzlePieces3.push(piece);
+            });
+        }
+        let dragPiece3 = null, startX3, startY3, startLeft3, startTop3;
+        function onDragStart3(e) {
+            const piece = e.target;
+            if(piece.classList.contains('snapped')) return;
+            e.preventDefault();
+            dragPiece3 = piece;
+            piece.style.zIndex = 10;
+            startX3 = e.clientX;
+            startY3 = e.clientY;
+            startLeft3 = parseInt(piece.style.left);
+            startTop3 = parseInt(piece.style.top);
+            document.addEventListener('pointermove', onDragMove3);
+            document.addEventListener('pointerup', onDragEnd3);
+        }
+        function onDragMove3(e) {
+            if(!dragPiece3) return;
+            let nl = startLeft3 + e.clientX - startX3;
+            let nt = startTop3 + e.clientY - startY3;
+            nl = Math.max(0, Math.min(260-pieceSize3, nl));
+            nt = Math.max(0, Math.min(260-pieceSize3, nt));
+            dragPiece3.style.left = nl+'px';
+            dragPiece3.style.top = nt+'px';
+        }
+        function onDragEnd3() {
+            if(!dragPiece3) return;
+            document.removeEventListener('pointermove', onDragMove3);
+            document.removeEventListener('pointerup', onDragEnd3);
+            const tl = parseInt(dragPiece3.dataset.targetLeft);
+            const tt = parseInt(dragPiece3.dataset.targetTop);
+            const cl = parseInt(dragPiece3.style.left);
+            const ct = parseInt(dragPiece3.style.top);
+            if(Math.hypot(cl-tl, ct-tt) < 30) {
+                dragPiece3.style.left = tl+'px';
+                dragPiece3.style.top = tt+'px';
+                dragPiece3.classList.add('snapped');
+                dragPiece3.style.zIndex = 1;
+                if(puzzlePieces3.every(p=>p.classList.contains('snapped'))) {
+                    document.getElementById('feedback3').textContent = 'Собрала! Красотка!';
+                    document.getElementById('feedback3').className = 'feedback good';
+                    setTimeout(() => goToScreen('screen4'), 1200);
+                }
+            }
+            dragPiece3.style.zIndex = 2;
+            dragPiece3 = null;
+        }
+
+        // ===== ЗАДАНИЕ 4: ВОПРОС ПРО ПОЦЕЛУЙ =====
+        function checkQuest4(idx, btn) {
+            const allBtns = document.querySelectorAll('#options4 .option-btn');
+            if(allBtns[0].classList.contains('correct-flash') || allBtns[0].classList.contains('wrong-flash')) return;
+            const fb = document.getElementById('feedback4');
+            if(idx === 0) {
+                btn.classList.add('correct-flash');
+                fb.textContent = 'А ты мне тогда не дала себя поцеловать, а убежала сразу))';
+                fb.className = 'feedback good';
+                allBtns.forEach(b => b.style.pointerEvents = 'none');
+                setTimeout(() => goToScreen('screen5'), 1800);
+            } else {
+                btn.classList.add('wrong-flash');
+                fb.textContent = 'Не угадала! Вспоминай!';
+                fb.className = 'feedback bad';
+                setTimeout(() => {
+                    btn.classList.remove('wrong-flash');
+                    fb.textContent = '';
+                    fb.className = 'feedback';
+                }, 800);
+            }
+        }
+
+        // ===== ЗАДАНИЕ 5: ЛОПНИ ПУЗЫРЬКИ =====
+        let bubbleCount5 = 0;
+        let bubbleGameActive5 = false;
+        function startBubbleGame5() {
+            bubbleCount5 = 0;
+            bubbleGameActive5 = true;
+            document.getElementById('bubbleCount5').textContent = '0';
+            document.getElementById('feedback5').textContent = '';
+            document.getElementById('feedback5').className = 'feedback';
+            document.getElementById('bubbleArea5').innerHTML = '';
+            spawnBubbles5();
+        }
+        function spawnBubbles5() {
+            if(!bubbleGameActive5) return;
+            const area = document.getElementById('bubbleArea5');
+            if(!area) return;
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            const size = Math.random()*30+35;
+            bubble.style.width = size+'px';
+            bubble.style.height = size+'px';
+            bubble.style.left = Math.random()*(area.clientWidth-size)+'px';
+            bubble.style.bottom = '-50px';
+            const colors = ['#ff4081','#ff6b9d','#ff8db5','#ffb3c6','#ff6090'];
+            bubble.style.background = colors[Math.floor(Math.random()*colors.length)];
+            bubble.style.boxShadow = '0 0 15px '+bubble.style.background;
+            bubble.textContent = ['🐱','🌸','✨','💕','💗'][Math.floor(Math.random()*5)];
+            bubble.style.fontSize = (size*0.6)+'px';
+            bubble.style.lineHeight = size+'px';
+            bubble.style.textAlign = 'center';
+            bubble.style.animationDuration = (Math.random()*3+4)+'s';
+            bubble.addEventListener('pointerdown', function(e) {
+                e.preventDefault();
+                if(bubble.classList.contains('popped') || !bubbleGameActive5) return;
+                bubble.classList.add('popped');
+                bubbleCount5++;
+                document.getElementById('bubbleCount5').textContent = bubbleCount5;
+                if(bubbleCount5 >= 10) {
+                    bubbleGameActive5 = false;
+                    document.getElementById('feedback5').textContent = 'Все 10! Ты супер!';
+                    document.getElementById('feedback5').className = 'feedback good';
+                    document.getElementById('bubbleArea5').innerHTML = '';
+                    setTimeout(() => goToScreen('screenFinal'), 1200);
+                }
+                setTimeout(()=>bubble.remove(), 300);
+            });
+            area.appendChild(bubble);
+            setTimeout(()=>{if(!bubble.classList.contains('popped'))bubble.remove();}, parseFloat(bubble.style.animationDuration)*1000+500);
+            if(bubbleGameActive5 && bubbleCount5 < 10) {
+                setTimeout(spawnBubbles5, 500 + Math.random()*400);
+            }
+        }
+
+        // Инициализация
+        resetCatchGame1();
+        resetPuzzle3();
+    </script>
+</body>
+</html>
